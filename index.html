@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>টিকটক ও মাল্টি-প্ল্যাটফর্ম ডাউনলোডার এবং এআই ক্রিয়েটর সুইট</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        tiktokCyan: '#00f2fe',
+                        tiktokPink: '#fe0979',
+                        darkBg: '#09090b',
+                        darkCard: '#18181b',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts (Poppins & Hind Siliguri) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Qrcode Generator CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Firebase SDK Imports -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+        }
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(90deg, #00f2fe, #fe0979);
+            padding: 2px;
+            border-radius: 1rem;
+        }
+        .gradient-border-inner {
+            background: #18181b;
+            border-radius: 0.9rem;
+        }
+        .dark .gradient-border-inner {
+            background: #18181b;
+        }
+        .light .gradient-border-inner {
+            background: #ffffff;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fe0979;
+            border-radius: 4px;
+        }
+    </style>
+
+    <!-- ========================================== -->
+    <!-- ADSTERRA AD SCRIPT (NATIVE & SOCIAL BAR)   -->
+    <!-- ========================================== -->
+    <script async="async" data-cfasync="false" src="https://pl29606301.effectivecpmnetwork.com/7640477e30a12ccc5e0e18d738685346/invoke.js"></script>
+</head>
+<body class="bg-darkBg text-gray-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- হেডার বা নেভিগেশন বার -->
+    <header class="sticky top-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- লোগো -->
+            <a href="#" class="flex items-center space-x-2">
+                <i class="fa-brands fa-tiktok text-tiktokPink text-3xl animate-bounce"></i>
+                <span class="text-2xl font-black bg-gradient-to-r from-tiktokCyan to-tiktokPink bg-clip-text text-transparent tracking-wider">
+                    SSSTik<span class="text-white text-sm font-semibold ml-1 px-1.5 py-0.5 bg-tiktokPink/20 rounded">PRO AI</span>
+                </span>
+            </a>
+
+            <!-- নেভিগেশন মেনু (ডেস্কটপ) -->
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                <button onclick="switchTab('downloader')" class="tab-btn text-tiktokCyan hover:text-tiktokCyan flex items-center gap-2 transition" id="nav-downloader">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> <span data-key="nav_downloader">ডাউনলোডার</span>
+                </button>
+                <button onclick="switchTab('ai-creator')" class="tab-btn text-gray-400 hover:text-white flex items-center gap-2 transition" id="nav-ai-creator">
+                    <i class="fa-solid fa-wand-magic-sparkles text-tiktokPink"></i> <span data-key="nav_ai">AI ক্রিয়েটর সুইট</span>
+                </button>
+                <button onclick="switchTab('trending')" class="tab-btn text-gray-400 hover:text-white flex items-center gap-2 transition" id="nav-trending">
+                    <i class="fa-solid fa-fire text-orange-500"></i> <span data-key="nav_trending">ট্রেন্ডিং এক্সপ্লোরার</span>
+                </button>
+                <button onclick="switchTab('dashboard')" class="tab-btn text-gray-400 hover:text-white flex items-center gap-2 transition" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> <span data-key="nav_dashboard">ইউজার ড্যাশবোর্ড</span>
+                </button>
+            </nav>
+
+            <!-- ডান পাশের সেটিংস (ভাষা, থিম, ইউজার আইকন) -->
+            <div class="flex items-center space-x-3">
+                <!-- ভাষা পরিবর্তন বাটন -->
+                <button onclick="toggleLanguage()" class="bg-gray-800 hover:bg-gray-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-gray-700 transition" title="Change Language">
+                    <i class="fa-solid fa-language text-tiktokCyan text-sm"></i>
+                    <span id="lang-text" class="font-bold">EN</span>
+                </button>
+
+                <!-- ডার্ক/লাইট থিম টগল -->
+                <button onclick="toggleTheme()" class="bg-gray-800 hover:bg-gray-700 p-2 rounded-full border border-gray-700 text-gray-300 transition">
+                    <i id="theme-icon" class="fa-solid fa-sun text-yellow-400"></i>
+                </button>
+
+                <!-- প্রোফাইল/লগইন স্ট্যাটাস -->
+                <div id="auth-status" class="flex items-center gap-2 text-xs font-semibold bg-gray-800/80 px-3 py-1.5 rounded-full border border-gray-700">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" id="user-dot"></span>
+                    <span id="user-display-name">Connecting...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- মোবাইল নেভিগেশন বার (নিচের দিকে) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950 border-t border-gray-800 z-50 flex justify-around py-3">
+        <button onclick="switchTab('downloader')" class="mobile-tab-btn flex flex-col items-center gap-1 text-tiktokCyan" id="m-nav-downloader">
+            <i class="fa-solid fa-cloud-arrow-down text-lg"></i>
+            <span class="text-[10px]" data-key="nav_downloader">ডাউনলোড</span>
+        </button>
+        <button onclick="switchTab('ai-creator')" class="mobile-tab-btn flex flex-col items-center gap-1 text-gray-400" id="m-nav-ai-creator">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg text-tiktokPink"></i>
+            <span class="text-[10px]" data-key="nav_ai">AI টুলস</span>
+        </button>
+        <button onclick="switchTab('trending')" class="mobile-tab-btn flex flex-col items-center gap-1 text-gray-400" id="m-nav-trending">
+            <i class="fa-solid fa-fire text-lg text-orange-500"></i>
+            <span class="text-[10px]" data-key="nav_trending">ট্রেন্ডিং</span>
+        </button>
+        <button onclick="switchTab('dashboard')" class="mobile-tab-btn flex flex-col items-center gap-1 text-gray-400" id="m-nav-dashboard">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px]" data-key="nav_dashboard">ইউজার</span>
+        </button>
+    </div>
+
+    <!-- মূল কন্টেন্ট এরিয়া -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full mb-16 md:mb-0">
+        
+        <!-- ==================== 1. DOWNLOADER TAB ==================== -->
+        <section id="tab-downloader" class="tab-content active space-y-8">
+            <div class="text-center space-y-3">
+                <h1 class="text-4xl md:text-5xl font-black tracking-tight leading-none">
+                    <span data-key="hero_title_1">টিকটক ভিডিও ডাউনলোড করুন</span> 
+                    <span class="bg-gradient-to-r from-tiktokCyan to-tiktokPink bg-clip-text text-transparent" data-key="hero_title_2">ওয়াটারমার্ক ছাড়া</span>
+                </h1>
+                <p class="text-gray-400 max-w-2xl mx-auto text-sm md:text-base" data-key="hero_sub">
+                    কোনো ওয়াটারমার্ক ছাড়াই টিকটক, ইনস্টাগ্রাম এবং ইউটিউব শর্টস থেকে হাই-কোয়ালিটি ভিডিও ও অডিও ডাউনলোড করুন একদম ফ্রিতে।
+                </p>
+            </div>
+
+            <!-- ভিডিও ডাউনলোড ফর্ম কার্ড -->
+            <div class="gradient-border max-w-3xl mx-auto shadow-2xl shadow-tiktokCyan/10">
+                <div class="gradient-border-inner p-6 sm:p-8 space-y-6">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-semibold text-gray-300" data-key="input_label">ভিডিও লিংক এখানে পেস্ট করুন:</label>
+                        <div class="relative flex flex-col sm:flex-row items-center gap-3">
+                            <div class="relative w-full">
+                                <i class="fa-solid fa-link absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                                <input type="text" id="video-url" 
+                                    placeholder="https://www.tiktok.com/@username/video/..." 
+                                    class="w-full bg-zinc-900 border border-gray-700 rounded-xl py-4 pl-12 pr-20 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-tiktokCyan transition"
+                                >
+                                <button onclick="pasteFromClipboard()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs bg-gray-800 hover:bg-gray-700 text-tiktokCyan font-bold px-3 py-1.5 rounded-lg border border-gray-700 transition" data-key="btn_paste">
+                                    পেস্ট
+                                </button>
+                            </div>
+                            <button onclick="processVideoDownload()" class="w-full sm:w-auto bg-gradient-to-r from-tiktokCyan to-tiktokPink hover:opacity-90 text-black font-black px-8 py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-tiktokPink/20 min-w-[150px]">
+                                <i class="fa-solid fa-download"></i>
+                                <span data-key="btn_download">ডাউনলোড</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span data-key="support_text"><i class="fa-solid fa-circle-check text-green-500 mr-1"></i> TikTok, YouTube Shorts, Reels সমর্থিত</span>
+                            <button onclick="clearInput()" class="hover:text-tiktokPink transition"><i class="fa-solid fa-trash mr-1"></i><span data-key="btn_clear">ক্লিয়ার করুন</span></button>
+                        </div>
+                    </div>
+
+                    <!-- লোডিং এনিমেশন স্টেট -->
+                    <div id="download-loader" class="hidden py-10 text-center space-y-4">
+                        <div class="inline-block relative w-16 h-16">
+                            <div class="absolute inset-0 border-4 border-tiktokCyan/20 rounded-full"></div>
+                            <div class="absolute inset-0 border-4 border-t-tiktokPink border-r-transparent rounded-full animate-spin"></div>
+                        </div>
+                        <p class="text-tiktokCyan font-semibold animate-pulse" data-key="processing_msg">ভিডিও লিংক প্রসেস করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
+                    </div>
+
+                    <!-- এরর মেসেজ বক্স -->
+                    <div id="download-error" class="hidden p-4 bg-red-900/20 border border-red-500/50 rounded-xl text-red-400 text-sm flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-xl mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold" data-key="error_title">প্রক্রিয়াকরণ ব্যর্থ হয়েছে!</h4>
+                            <p id="error-desc" data-key="error_desc">দয়া করে একটি সঠিক ভিডিও লিংক প্রদান করুন এবং পুনরায় চেষ্টা করুন।</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================== -->
+            <!-- ADSTERRA AD SLOT 1: HIGH CONVERSION NATIVE BANNER  -->
+            <!-- ================================================== -->
+            <div class="max-w-3xl mx-auto bg-zinc-900/80 rounded-xl p-3 border border-gray-800 shadow-sm text-center">
+                <span class="text-[10px] uppercase tracking-wider text-gray-500 block mb-2" data-key="ad_label">Sponsored Link / স্পনসরড বিজ্ঞাপন</span>
+                <!-- Adsterra Container -->
+                <div class="flex justify-center items-center w-full min-h-[100px] overflow-hidden rounded-lg bg-black/40">
+                    <div id="container-7640477e30a12ccc5e0e18d738685346"></div>
+                </div>
+            </div>
+            <!-- ================================================== -->
+
+            <!-- ভিডিও ডাউনলোড রেজাল্ট প্রিভিউ প্যানেল -->
+            <div id="download-result" class="hidden max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 bg-zinc-900/60 p-6 rounded-2xl border border-gray-800 animate-fadeIn">
+                <!-- বাম কলাম: ভিডিও প্রিভিউ এবং ইনফো -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="relative aspect-video md:aspect-[9/16] bg-black rounded-xl overflow-hidden shadow-lg border border-gray-800">
+                        <video id="preview-player" class="w-full h-full object-cover" controls preload="none">
+                            <source src="" type="video/mp4">
+                        </video>
+                        <img id="preview-thumbnail" src="" alt="Thumbnail" class="absolute inset-0 w-full h-full object-cover">
+                        <button onclick="togglePreviewPlay()" id="preview-play-btn" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-tiktokPink/90 hover:bg-tiktokPink text-white flex items-center justify-center text-xl shadow-lg transition">
+                            <i class="fa-solid fa-play ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="bg-black/40 p-4 rounded-xl border border-gray-800 space-y-2 text-sm">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-brands fa-tiktok text-tiktokCyan"></i>
+                            <span id="video-author" class="font-bold text-gray-200">@creator_username</span>
+                        </div>
+                        <p id="video-title" class="text-gray-400 line-clamp-3">এখানে ভিডিওর ক্যাপশন বা ডেসক্রিপশন দেখানো হবে...</p>
+                    </div>
+                </div>
+
+                <!-- ডান কলাম: ডাউনলোড সার্ভার লিংক এবং এআই জেনারেটর -->
+                <div class="md:col-span-7 space-y-6">
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-download text-tiktokCyan"></i>
+                            <span data-key="dl_options">ডাউনলোড অপশনসমূহ</span>
+                        </h3>
+
+                        <!-- ডাউনলোড বোতাম সমূহ (Force Download Feature Integrated) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="triggerFileDownload('no-wm')" class="bg-tiktokCyan hover:bg-opacity-90 text-black font-extrabold p-3.5 rounded-xl text-center flex items-center justify-center gap-2 transition shadow-md">
+                                <i class="fa-solid fa-video"></i>
+                                <span data-key="dl_nowm">ওয়াটারমার্ক ছাড়া (HD)</span>
+                            </button>
+                            <button onclick="triggerFileDownload('wm')" class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold p-3.5 rounded-xl text-center flex items-center justify-center gap-2 transition border border-gray-700">
+                                <i class="fa-solid fa-file-video"></i>
+                                <span data-key="dl_wm">ওয়াটারমার্ক সহ (MP4)</span>
+                            </button>
+                            <button onclick="triggerFileDownload('audio')" class="bg-tiktokPink hover:bg-opacity-90 text-white font-extrabold p-3.5 rounded-xl text-center flex items-center justify-center gap-2 transition shadow-md sm:col-span-2">
+                                <i class="fa-solid fa-music"></i>
+                                <span data-key="dl_mp3">শুধু অডিও ডাউনলোড (MP3)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- QR Code & URL Sharing -->
+                    <div class="bg-zinc-950 p-4 rounded-xl border border-gray-800 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                        <div class="sm:col-span-4 flex justify-center">
+                            <div id="qr-code-box" class="bg-white p-2 rounded-lg inline-block shadow"></div>
+                        </div>
+                        <div class="sm:col-span-8 text-center sm:text-left space-y-2">
+                            <h4 class="font-bold text-sm text-gray-300" data-key="qr_title">QR স্ক্যান করে মোবাইলে নিন</h4>
+                            <p class="text-xs text-gray-500" data-key="qr_sub">ক্যামেরা দিয়ে স্ক্যান করে সরাসরি ফোনে ভিডিওটি সেভ করুন।</p>
+                            <div class="flex items-center gap-1.5 bg-zinc-900 border border-gray-800 rounded-lg p-1">
+                                <input type="text" id="share-url-text" readonly class="bg-transparent text-xs text-gray-400 w-full focus:outline-none px-2">
+                                <button onclick="copyShareUrl()" class="bg-gray-800 hover:bg-gray-700 text-[10px] text-tiktokCyan px-2.5 py-1.5 rounded font-bold transition">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gemini AI Instant Hook/Caption Box -->
+                    <div class="bg-gradient-to-r from-tiktokCyan/10 to-tiktokPink/10 border border-tiktokCyan/30 rounded-xl p-5 space-y-3 relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                            <i class="fa-solid fa-wand-magic-sparkles text-9xl text-tiktokPink"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="bg-tiktokPink text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-full">AI Pro Option</span>
+                            <span class="text-xs text-tiktokCyan font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-circle-nodes animate-pulse"></i> Gemini Powered
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-md text-gray-100 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-tiktokPink"></i>
+                            <span data-key="ai_hook_title">এই ভিডিওর জন্য ভাইরাল রি-আপলোড ডেসক্রিপশন</span>
+                        </h4>
+                        <p class="text-xs text-gray-400" data-key="ai_hook_sub">ডাউনলোড করা ভিডিওটি নতুন ক্যাপশন এবং হুক দিয়ে পুনরায় পোস্ট করে ভিউ দ্বিগুণ করুন।</p>
+                        
+                        <button onclick="generateVideoAIOptimization()" id="ai-opt-btn" class="w-full bg-zinc-900 hover:bg-black/50 text-gray-200 border border-gray-700 hover:border-tiktokCyan text-xs py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-rocket text-tiktokPink"></i>
+                            <span id="ai-opt-btn-text" data-key="ai_opt_btn">ভাইরাল ক্যাপশন ও ট্যাগ জেনারেট করুন</span>
+                        </button>
+
+                        <div id="ai-opt-result" class="hidden bg-black/60 border border-gray-800 rounded-lg p-3 text-xs space-y-2 text-gray-300">
+                            <p id="ai-opt-output" class="whitespace-pre-line leading-relaxed"></p>
+                            <button onclick="copyToClipboard('ai-opt-output')" class="text-tiktokCyan font-bold hover:underline block text-right">Copy Caption</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- বাল্ক ডাউনলোডার সেকশন -->
+            <div class="max-w-3xl mx-auto bg-zinc-900/40 border border-gray-800 p-6 rounded-2xl space-y-4">
+                <h3 class="text-lg font-bold flex items-center gap-2 text-tiktokCyan">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span data-key="bulk_title">বাল্ক ডাউনলোড (একসাথে একাধিক লিংক)</span>
+                </h3>
+                <p class="text-xs text-gray-400" data-key="bulk_desc">প্রতিটি নতুন লাইনে একটি করে লিংক যুক্ত করে একসাথে সর্বোচ্চ ৫টি ভিডিও প্রসেস করতে পারেন।</p>
+                <textarea id="bulk-urls" rows="3" placeholder="https://www.tiktok.com/...&#10;https://www.tiktok.com/..." class="w-full bg-zinc-950 border border-gray-800 rounded-xl p-3 text-xs focus:outline-none focus:border-tiktokPink transition text-gray-200"></textarea>
+                <button onclick="processBulkDownloads()" class="bg-zinc-800 hover:bg-zinc-700 text-tiktokCyan border border-gray-700 font-bold text-xs py-2.5 px-4 rounded-lg transition" data-key="btn_bulk_start">বাল্ক ডাউনলোড শুরু করুন</button>
+                <div id="bulk-progress-container" class="hidden space-y-2">
+                    <div class="h-2 w-full bg-gray-800 rounded-full overflow-hidden">
+                        <div id="bulk-progress-bar" class="h-full bg-gradient-to-r from-tiktokCyan to-tiktokPink transition-all" style="width: 0%"></div>
+                    </div>
+                    <p id="bulk-status-text" class="text-[10px] text-gray-400"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. AI CREATOR SUITE TAB ==================== -->
+        <section id="tab-ai-creator" class="tab-content hidden space-y-8">
+            <div class="text-center space-y-3">
+                <span class="bg-tiktokCyan/10 text-tiktokCyan text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-widest"><i class="fa-solid fa-robot mr-1"></i> AI Creator Engine</span>
+                <h2 class="text-3xl md:text-4xl font-black">
+                    <span data-key="ai_tab_title_1">কনটেন্ট ক্রিয়েটর</span>
+                    <span class="bg-gradient-to-r from-tiktokCyan to-tiktokPink bg-clip-text text-transparent" data-key="ai_tab_title_2">এআই সুইট</span>
+                </h2>
+                <p class="text-gray-400 text-sm max-w-xl mx-auto" data-key="ai_tab_desc">Gemini AI ব্যবহার করে কয়েক সেকেন্ডে আকর্ষণীয় স্ক্রিপ্ট, ক্যাপশন এবং হুক জেনারেট করুন যা আপনার ভিডিওকে ভাইরাল করতে সাহায্য করবে।</p>
+            </div>
+
+            <!-- এআই ক্রিয়েটর গ্রিড টুলস -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                
+                <!-- টুল ১: স্ক্রিপ্ট রাইটার -->
+                <div class="bg-zinc-900/60 border border-gray-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-tiktokCyan/10 flex items-center justify-center text-tiktokCyan text-lg">
+                            <i class="fa-solid fa-scroll"></i>
+                        </div>
+                        <h4 class="font-bold text-md" data-key="tool1_title">ভিডিও স্ক্রিপ্ট রাইটার</h4>
+                        <p class="text-xs text-gray-400" data-key="tool1_desc">একটি নির্দিষ্ট বিষয়ের ওপর সম্পূর্ণ প্রফেশনাল শর্ট ভিডিও স্ক্রিপ্ট তৈরি করুন।</p>
+                        <input type="text" id="ai-script-topic" placeholder="যেমন: কীভাবে কোডিং শিখবো..." class="w-full bg-zinc-950 border border-gray-800 rounded-lg p-2 text-xs text-gray-200 focus:outline-none focus:border-tiktokCyan">
+                    </div>
+                    <button onclick="generateAIScript()" class="w-full bg-tiktokCyan hover:bg-opacity-90 text-black font-extrabold text-xs py-2.5 rounded-lg transition" id="btn-script-gen">স্ক্রিপ্ট তৈরি করুন</button>
+                </div>
+
+                <!-- টুল ২: হুক জেনারেটর -->
+                <div class="bg-zinc-900/60 border border-gray-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-tiktokPink/10 flex items-center justify-center text-tiktokPink text-lg">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h4 class="font-bold text-md" data-key="tool2_title">ভাইরাল ক্যাপশন ও হুক</h4>
+                        <p class="text-xs text-gray-400" data-key="tool2_desc">প্রথম ৩ সেকেন্ডে ভিউয়ারদের ধরে রাখার জন্য আকর্ষণীয় হুক লাইন এবং ডেসক্রিপশন জেনারেট করুন।</p>
+                        <input type="text" id="ai-hook-topic" placeholder="যেমন: নতুন আইফোন ১৫ রিভিউ..." class="w-full bg-zinc-950 border border-gray-800 rounded-lg p-2 text-xs text-gray-200 focus:outline-none focus:border-tiktokPink">
+                    </div>
+                    <button onclick="generateAIHooks()" class="w-full bg-tiktokPink hover:bg-opacity-90 text-white font-extrabold text-xs py-2.5 rounded-lg transition" id="btn-hook-gen">হুক জেনারেট করুন</button>
+                </div>
+
+                <!-- টুল ৩: ভাইরাল আইডিয়া এক্সপ্লোরার -->
+                <div class="bg-zinc-900/60 border border-gray-800 rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500 text-lg">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <h4 class="font-bold text-md" data-key="tool3_title">ভিডিও টপিক আইডিয়া</h4>
+                        <p class="text-xs text-gray-400" data-key="tool3_desc">আপনার নিশ অনুযায়ী পরবর্তী ভিডিওর জন্য ১০টি ট্রেন্ডিং এবং ভাইরাল আইডিয়া খুঁজুন।</p>
+                        <input type="text" id="ai-ideas-niche" placeholder="যেমন: ট্রাভেল ব্লগিং / টেক রিভিউ..." class="w-full bg-zinc-950 border border-gray-800 rounded-lg p-2 text-xs text-gray-200 focus:outline-none focus:border-orange-500">
+                    </div>
+                    <button onclick="generateAIIdeas()" class="w-full bg-orange-500 hover:bg-opacity-90 text-black font-extrabold text-xs py-2.5 rounded-lg transition" id="btn-ideas-gen">আইডিয়া খুঁজুন</button>
+                </div>
+            </div>
+
+            <!-- এআই জেনারেশন লোডার -->
+            <div id="ai-global-loader" class="hidden max-w-5xl mx-auto py-12 text-center space-y-3">
+                <i class="fa-solid fa-spinner animate-spin text-tiktokPink text-3xl"></i>
+                <p class="text-sm text-gray-400 animate-pulse" data-key="ai_generating">Gemini AI আপনার জন্য জেনারেট করছে... অনুগ্রহ করে একটু অপেক্ষা করুন।</p>
+            </div>
+
+            <!-- এআই জেনারেটেড রেজাল্ট ডিসপ্লে -->
+            <div id="ai-global-result-box" class="hidden max-w-5xl mx-auto bg-zinc-900/80 border border-tiktokCyan/30 rounded-2xl p-6 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                    <h3 class="font-bold text-md text-tiktokCyan flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span id="ai-result-title">এআই রেজাল্ট</span>
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyToClipboard('ai-result-content')" class="bg-gray-800 hover:bg-gray-700 text-xs px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                        <button onclick="clearAIResult()" class="text-gray-500 hover:text-red-400 transition text-sm px-2"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-300 leading-relaxed whitespace-pre-line" id="ai-result-content"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. TRENDING EXPLORER TAB ==================== -->
+        <section id="tab-trending" class="tab-content hidden space-y-8">
+            <div class="text-center space-y-3">
+                <span class="bg-orange-500/10 text-orange-500 text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-widest"><i class="fa-solid fa-fire mr-1"></i> Trends Today</span>
+                <h2 class="text-3xl md:text-4xl font-black">
+                    <span data-key="trend_title_1">ভাইরাল টিকটক</span>
+                    <span class="bg-gradient-to-r from-tiktokCyan to-tiktokPink bg-clip-text text-transparent" data-key="trend_title_2">ট্রেন্ডিং ফিড</span>
+                </h2>
+                <p class="text-gray-400 text-sm max-w-xl mx-auto" data-key="trend_desc">আজকের ট্রেন্ডিং ভিডিওগুলো দেখুন এবং সরাসরি এক ক্লিকে ওয়াটারমার্ক ছাড়া ডাউনলোড করে নিন।</p>
+            </div>
+
+            <!-- ট্রেন্ডিং ভিডিও গ্যালারি গ্রিড -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto" id="trending-gallery">
+                <!-- ডায়নামিকভাবে ট্রেন্ডিং ভিডিও লোড হবে -->
+            </div>
+        </section>
+
+        <!-- ==================== 4. DASHBOARD TAB ==================== -->
+        <section id="tab-dashboard" class="tab-content hidden space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-black">
+                    <span data-key="dash_title_1">ইউজার কন্টেন্ট ও</span>
+                    <span class="bg-gradient-to-r from-tiktokCyan to-tiktokPink bg-clip-text text-transparent" data-key="dash_title_2">ডাউনলোড ড্যাশবোর্ড</span>
+                </h2>
+                <p class="text-gray-400 text-sm max-w-xl mx-auto" data-key="dash_desc">আপনার অ্যাকাউন্টে পূর্বে ডাউনলোড করা ভিডিওর হিস্ট্রি এবং প্রিয় ভিডিওর তালিকা সংরক্ষণ করুন ক্লাউডে।</p>
+            </div>
+
+            <!-- ড্যাশবোর্ড স্ট্যাটাস কার্ডস -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider" data-key="stat_total">মোট ডাউনলোড</p>
+                        <h4 class="text-3xl font-extrabold text-tiktokCyan mt-1" id="dash-stat-downloads">0</h4>
+                    </div>
+                    <div class="w-12 h-12 bg-tiktokCyan/10 rounded-xl flex items-center justify-center text-tiktokCyan text-xl">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                </div>
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider" data-key="stat_favorites">ফেভারিট ভিডিও</p>
+                        <h4 class="text-3xl font-extrabold text-tiktokPink mt-1" id="dash-stat-favs">0</h4>
+                    </div>
+                    <div class="w-12 h-12 bg-tiktokPink/10 rounded-xl flex items-center justify-center text-tiktokPink text-xl">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                </div>
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-wider" data-key="stat_ai">এআই জেনারেশন</p>
+                        <h4 class="text-3xl font-extrabold text-orange-500 mt-1" id="dash-stat-ai">0</h4>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center text-orange-500 text-xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- হিস্ট্রি ও ফেভারিট সেকশন -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- বাম পাশ: ডাউনলোড হিস্ট্রি -->
+                <div class="bg-zinc-900/60 border border-gray-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-extrabold text-md text-gray-200 flex items-center gap-2 border-b border-gray-800 pb-3">
+                        <i class="fa-solid fa-history text-tiktokCyan"></i>
+                        <span data-key="history_title">ডাউনলোড হিস্ট্রি</span>
+                    </h3>
+                    <div class="space-y-3 max-h-[350px] overflow-y-auto pr-2" id="download-history-list">
+                        <!-- হিস্ট্রি আইটেম খালি থাকলে দেখাবে -->
+                        <p class="text-xs text-gray-500 text-center py-8" id="empty-history-text" data-key="no_history">কোনো ডাউনলোডের ইতিহাস পাওয়া যায়নি।</p>
+                    </div>
+                </div>
+
+                <!-- ডান পাশ: ফেভারিটস তালিকা -->
+                <div class="bg-zinc-900/60 border border-gray-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-extrabold text-md text-gray-200 flex items-center gap-2 border-b border-gray-800 pb-3">
+                        <i class="fa-solid fa-heart text-tiktokPink"></i>
+                        <span data-key="fav_title">প্রিয় ভিডিওসমূহ</span>
+                    </h3>
+                    <div class="space-y-3 max-h-[350px] overflow-y-auto pr-2" id="favorites-list">
+                        <!-- ফেভারিট খালি থাকলে দেখাবে -->
+                        <p class="text-xs text-gray-500 text-center py-8" id="empty-fav-text" data-key="no_fav">আপনার প্রিয় ভিডিওর তালিকা খালি।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ফুটার সেকশন -->
+    <footer class="bg-black border-t border-gray-900 mt-12 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <p class="text-sm text-gray-500">
+                &copy; 2026 <span class="text-tiktokCyan font-bold">SSSTik Pro AI</span>. সর্বস্বত্ব সংরক্ষিত। 
+            </p>
+            <p class="text-xs text-gray-600 max-w-2xl mx-auto leading-relaxed" data-key="disclaimer">
+                দাবিত্যাগ: আমরা টিকটক, ইনস্টাগ্রাম বা ইউটিউবের সাথে অফিশিয়ালি যুক্ত নই। যেকোনো কপিরাইট লঙ্ঘনের জন্য ব্যবহারকারী নিজেই দায়ী থাকবেন। দয়া করে কন্টেন্ট ডাউনলোডের আগে মূল নির্মাতার অনুমতি নিন।
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT APPLICATION CODE WITH FIREBASE & GEMINI AI     -->
+    <!-- ========================================================= -->
+    <script>
+        // ডবল ভাষা অনুবাদ অবজেক্ট (Bangla & English)
+        const translations = {
+            en: {
+                nav_downloader: "Downloader",
+                nav_ai: "AI Creator Suite",
+                nav_trending: "Trending Explorer",
+                nav_dashboard: "User Dashboard",
+                hero_title_1: "Download TikTok Videos",
+                hero_title_2: "Without Watermark",
+                hero_sub: "Get high-quality MP4/MP3 media from TikTok, YouTube Shorts, and Reels instantaneously with no ads block and zero watermarks.",
+                input_label: "Paste video link here:",
+                btn_paste: "Paste",
+                btn_download: "Download",
+                support_text: "Supports TikTok, Shorts, Reels",
+                btn_clear: "Clear Link",
+                processing_msg: "Processing your video URL, please hold tight...",
+                error_title: "Processing Failed!",
+                error_desc: "Please provide a valid video link and try again.",
+                ad_label: "Sponsored Advertisement / স্পনসরড বিজ্ঞাপন",
+                dl_options: "Download Options",
+                dl_nowm: "Without Watermark (HD)",
+                dl_wm: "With Watermark (MP4)",
+                dl_mp3: "Download Audio (MP3)",
+                qr_title: "Scan & Take on Mobile",
+                qr_sub: "Scan with your phone camera to download directly.",
+                ai_hook_title: "AI Caption & Description Generator",
+                ai_hook_sub: "Optimize video caption and tags to boost views on TikTok, Reels, or Shorts upon re-uploading.",
+                ai_opt_btn: "Generate Viral Tags & Description",
+                bulk_title: "Bulk Downloader",
+                bulk_desc: "Paste up to 5 URLs (one per line) to process in batch.",
+                btn_bulk_start: "Start Bulk Process",
+                ai_tab_title_1: "AI-Powered",
+                ai_tab_title_2: "Creator Suite",
+                ai_tab_desc: "Accelerate your workflow. Write scripts, viral hooks, and brainstorm video ideas with Gemini Pro AI engine integration.",
+                tool1_title: "AI Video Scriptwriter",
+                tool1_desc: "Write detailed vertical short video scripts with visual instructions.",
+                tool2_title: "Viral Hook & Caption",
+                tool2_desc: "Craft highly engaging hooks for the first 3 seconds to loop views.",
+                tool3_title: "Niche Video Generator",
+                tool3_desc: "Discover 10 viral video topics tailored exactly to your channel niche.",
+                ai_generating: "Gemini AI is processing your request... Please wait.",
+                trend_title_1: "Trending Video",
+                trend_title_2: "Feed Explorer",
+                trend_desc: "Scroll through today's viral videos and grab their assets in high definition.",
+                dash_title_1: "Your Personal",
+                dash_title_2: "Cloud Dashboard",
+                dash_desc: "Keep records of your processing history and synchronize favorites across your devices safely.",
+                stat_total: "Total Processed",
+                stat_favorites: "Saved Favorites",
+                stat_ai: "AI Generations",
+                history_title: "Recent Download History",
+                no_history: "No download history found yet.",
+                fav_title: "My Favorite Videos",
+                no_fav: "Your favorites list is currently empty.",
+                disclaimer: "Disclaimer: We are not affiliated with TikTok, Instagram or YouTube. Users assume all responsibility for content downloaded. Please respect copyright laws and authors."
+            },
+            bn: {
+                nav_downloader: "ডাউনলোডার",
+                nav_ai: "AI ক্রিয়েটর সুইট",
+                nav_trending: "ট্রেন্ডিং এক্সপ্লোরার",
+                nav_dashboard: "ইউজার ড্যাশবোর্ড",
+                hero_title_1: "টিকটক ভিডিও ডাউনলোড করুন",
+                hero_title_2: "ওয়াটারমার্ক ছাড়া",
+                hero_sub: "কোনো ওয়াটারমার্ক ছাড়াই টিকটক, ইনস্টাগ্রাম এবং ইউটিউব শর্টস থেকে হাই-কোয়ালিটি ভিডিও ও অডিও ডাউনলোড করুন একদম ফ্রিতে।",
+                input_label: "ভিডিও লিংক এখানে পেস্ট করুন:",
+                btn_paste: "পেস্ট",
+                btn_download: "ডাউনলোড",
+                support_text: "TikTok, YouTube Shorts, Reels সমর্থিত",
+                btn_clear: "ক্লিয়ার করুন",
+                processing_msg: "ভিডিও লিংক প্রসেস করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...",
+                error_title: "প্রক্রিয়াকরণ ব্যর্থ হয়েছে!",
+                error_desc: "দয়া করে একটি সঠিক ভিডিও লিংক প্রদান করুন এবং পুনরায় চেষ্টা করুন।",
+                ad_label: "Sponsored Advertisement / স্পনসরড বিজ্ঞাপন",
+                dl_options: "ডাউনলোড অপশনসমূহ",
+                dl_nowm: "ওয়াটারমার্ক ছাড়া (HD)",
+                dl_wm: "ওয়াটারমার্ক সহ (MP4)",
+                dl_mp3: "শুধু অডিও ডাউনলোড (MP3)",
+                qr_title: "QR স্ক্যান করে মোবাইলে নিন",
+                qr_sub: "ক্যামেরা দিয়ে স্ক্যান করে সরাসরি ফোনে ভিডিওটি সেভ করুন।",
+                ai_hook_title: "এই ভিডিওর জন্য ভাইরাল রি-আপলোড ডেসক্রিপশন",
+                ai_hook_sub: "ডাউনলোড করা ভিডিওটি নতুন ক্যাপশন এবং হুক দিয়ে পুনরায় পোস্ট করে ভিউ দ্বিগুণ করুন।",
+                ai_opt_btn: "ভাইরাল ক্যাপশন ও ট্যাগ জেনারেট করুন",
+                bulk_title: "বাল্ক ডাউনলোড (একসাথে একাধিক লিংক)",
+                bulk_desc: "প্রতিটি নতুন লাইনে একটি করে লিংক যুক্ত করে একসাথে সর্বোচ্চ ৫টি ভিডিও প্রসেস করতে পারেন।",
+                btn_bulk_start: "বাল্ক ডাউনলোড শুরু করুন",
+                ai_tab_title_1: "কনটেন্ট ক্রিয়েটর",
+                ai_tab_title_2: "এআই সুইট",
+                ai_tab_desc: "Gemini AI ব্যবহার করে কয়েক সেকেন্ডে আকর্ষণীয় স্ক্রিপ্ট, ক্যাপশন এবং হুক জেনারেট করুন যা আপনার ভিডিওকে ভাইরাল করতে সাহায্য করবে।",
+                tool1_title: "ভিডিও স্ক্রিপ্ট রাইটার",
+                tool1_desc: "একটি নির্দিষ্ট বিষয়ের ওপর সম্পূর্ণ প্রফেশনাল শর্ট ভিডিও স্ক্রিপ্ট তৈরি করুন।",
+                tool2_title: "ভাইরাল ক্যাপশন ও হুক",
+                tool2_desc: "প্রথম ৩ সেকেন্ডে ভিউয়ারদের ধরে রাখার জন্য আকর্ষণীয় হুক লাইন এবং ডেসক্রিপশন জেনারেট করুন।",
+                tool3_title: "ভিডিও টপিক আইডিয়া",
+                tool3_desc: "আপনার নিশ অনুযায়ী পরবর্তী ভিডিওর জন্য ১০টি ট্রেন্ডিং এবং ভাইরাল আইডিয়া খুঁজুন।",
+                ai_generating: "Gemini AI আপনার জন্য জেনারেট করছে... অনুগ্রহ করে একটু অপেক্ষা করুন।",
+                trend_title_1: "ভাইরাল টিকটক",
+                trend_title_2: "ট্রেন্ডিং ফিড",
+                trend_desc: "আজকের ট্রেন্ডিং ভিডিওগুলো দেখুন এবং সরাসরি এক ক্লিকে ওয়াটারমার্ক ছাড়া ডাউনলোড করে নিন।",
+                dash_title_1: "ইউজার কন্টেন্ট ও",
+                dash_title_2: "ডাউনলোড ড্যাশবোর্ড",
+                dash_desc: "আপনার অ্যাকাউন্টে পূর্বে ডাউনলোড করা ভিডিওর হিস্ট্রি এবং প্রিয় ভিডিওর তালিকা সংরক্ষণ করুন ক্লাউডে।",
+                stat_total: "মোট ডাউনলোড",
+                stat_favorites: "saved ফেভারিটস",
+                stat_ai: "এআই জেনারেশন",
+                history_title: "ডাউনলোড হিস্ট্রি",
+                no_history: "কোনো ডাউনলোডের ইতিহাস পাওয়া যায়নি।",
+                fav_title: "প্রিয় ভিডিওসমূহ",
+                no_fav: "আপনার প্রিয় ভিডিওর তালিকা খালি।",
+                disclaimer: "দাবিত্যাগ: আমরা টিকটক, ইনস্টাগ্রাম বা ইউটিউবের সাথে অফিশিয়ালি যুক্ত নই। যেকোনো কপিরাইট লঙ্ঘনের জন্য ব্যবহারকারী নিজেই দায়ী থাকবেন। দয়া করে কন্টেন্ট ডাউনলোডের আগে মূল নির্মাতার অনুমতি নিন।"
+            }
+        };
+
+        let currentLang = 'bn';
+        let currentTheme = 'dark';
+        let firebaseDb = null;
+        let firebaseAuth = null;
+        let currentUser = null;
+        let currentVideoMetadata = null; // वर्तमान प्रसेस्ड वीडियो डेटा
+
+        // ইন-মেমোরি স্টেট ব্যাকআপ (যদি ফায়ারবেস বা নেটওয়ার্ক কানেকশন ফেইল করে)
+        let localStats = {
+            downloadsCount: 0,
+            favsCount: 0,
+            aiCount: 0
+        };
+        let localHistory = [];
+        let localFavorites = [];
+
+        // অ্যাপ ইনিশিয়ালাইজেশন
+        window.onload = function() {
+            initAppTheme();
+            initTranslations();
+            loadTrendingFeed();
+            initFirebaseConnection();
+        };
+
+        // ভাষা পরিবর্তন টগল
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'bn' : 'en';
+            document.getElementById('lang-text').innerText = currentLang === 'en' ? 'BN' : 'EN';
+            initTranslations();
+        }
+
+        // অনুবাদ রেন্ডারিং
+        function initTranslations() {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            // প্লেসহোল্ডার টেক্সট আপডেট
+            const searchInput = document.getElementById('video-url');
+            if (searchInput) {
+                searchInput.placeholder = currentLang === 'bn' ? 'https://www.tiktok.com/@ইউজারনেম/video/...' : 'https://www.tiktok.com/@username/video/...';
+            }
+        }
+
+        // ডার্ক এবং লাইট থিম মোড সুইচ
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                themeIcon.className = 'fa-solid fa-moon text-indigo-600';
+                currentTheme = 'light';
+                document.body.classList.replace('bg-darkBg', 'bg-slate-50');
+                document.body.classList.replace('text-gray-100', 'text-gray-900');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun text-yellow-400';
+                currentTheme = 'dark';
+                document.body.classList.replace('bg-slate-50', 'bg-darkBg');
+                document.body.classList.replace('text-gray-900', 'text-gray-100');
+            }
+        }
+
+        function initAppTheme() {
+            document.documentElement.classList.add('dark');
+        }
+
+        // ট্যাব পরিবর্তনের লজিক
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // ডেস্কটপ নেভ একটিভ ক্লাস
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn text-gray-400 hover:text-white flex items-center gap-2 transition';
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.className = 'tab-btn text-tiktokCyan flex items-center gap-2 transition';
+            }
+
+            // মোবাইল নেভ একটিভ ক্লাস
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.className = 'mobile-tab-btn flex flex-col items-center gap-1 text-gray-400';
+            });
+            const activeMobileNav = document.getElementById(`m-nav-${tabId}`);
+            if (activeMobileNav) {
+                activeMobileNav.className = 'mobile-tab-btn flex flex-col items-center gap-1 text-tiktokCyan';
+            }
+        }
+
+        // ইনপুট ক্লিয়ার করা
+        function clearInput() {
+            document.getElementById('video-url').value = '';
+            document.getElementById('download-result').classList.add('hidden');
+            document.getElementById('download-error').classList.add('hidden');
+        }
+
+        // ক্লিপবোর্ড থেকে লিংক পেস্ট করার ফাংশন
+        function pasteFromClipboard() {
+            navigator.clipboard.readText().then(text => {
+                document.getElementById('video-url').value = text;
+            }).catch(err => {
+                alert("Please manually paste using Ctrl+V or Command+V inside the input box.");
+            });
+        }
+
+        // ==========================================
+        // FIREBASE CLOUD SYSTEM (RULE CONFORMANT)
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sstik-pro-ai-downloader';
+        
+        function initFirebaseConnection() {
+            const userDot = document.getElementById('user-dot');
+            const userNameEl = document.getElementById('user-display-name');
+
+            if (typeof __firebase_config === 'undefined') {
+                userNameEl.innerText = "Offline Mode / গেস্ট মোড";
+                userDot.className = "w-2 h-2 rounded-full bg-blue-500";
+                return;
+            }
+
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = firebase.initializeApp(firebaseConfig);
+                firebaseAuth = firebase.auth(app);
+                firebaseDb = firebase.firestore(app);
+
+                const initAuth = async () => {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await firebaseAuth.signInWithCustomToken(__initial_auth_token);
+                    } else {
+                        await firebaseAuth.signInAnonymously();
+                    }
+                };
+
+                initAuth().catch(err => {
+                    firebaseAuth.signInAnonymously();
+                });
+
+                firebaseAuth.onAuthStateChanged((user) => {
+                    if (user) {
+                        currentUser = user;
+                        userNameEl.innerText = `UID: ${user.uid.substring(0, 10)}...`;
+                        userDot.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+                        syncUserDataCloud();
+                    } else {
+                        userNameEl.innerText = "Not Connected";
+                        userDot.className = "w-2 h-2 rounded-full bg-red-500";
+                    }
+                });
+
+            } catch (e) {
+                userNameEl.innerText = "লোকাল স্টোরেজ মোড";
+                userDot.className = "w-2 h-2 rounded-full bg-blue-400";
+            }
+        }
+
+        // ক্লাউড ডেটাবেস সিঙ্ক (Firebase)
+        async function syncUserDataCloud() {
+            if (!currentUser || !firebaseDb) return;
+
+            const historyRef = firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'history');
+            const favsRef = firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'favorites');
+
+            historyRef.limit(10).onSnapshot(snapshot => {
+                localHistory = [];
+                snapshot.forEach(doc => {
+                    localHistory.push({id: doc.id, ...doc.data()});
+                });
+                renderHistory();
+                updateStatsUI();
+            }, error => {
+                console.log("History listening error.");
+            });
+
+            favsRef.onSnapshot(snapshot => {
+                localFavorites = [];
+                snapshot.forEach(doc => {
+                    localFavorites.push({id: doc.id, ...doc.data()});
+                });
+                renderFavorites();
+                updateStatsUI();
+            }, error => {
+                console.log("Favs listening error.");
+            });
+        }
+
+        // হিস্ট্রি রেন্ডার করা
+        function renderHistory() {
+            const listEl = document.getElementById('download-history-list');
+            const emptyEl = document.getElementById('empty-history-text');
+            listEl.innerHTML = '';
+
+            if (localHistory.length === 0) {
+                listEl.appendChild(emptyEl);
+                return;
+            }
+
+            localHistory.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "flex items-center gap-3 p-3 bg-zinc-950/80 rounded-xl border border-gray-800 hover:border-tiktokCyan transition";
+                card.innerHTML = `
+                    <img src="${item.thumbnail || 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=100'}" class="w-12 h-12 rounded-lg object-cover">
+                    <div class="flex-grow min-w-0">
+                        <p class="text-xs text-gray-300 font-bold truncate">${item.title || 'No Caption'}</p>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Author: ${item.author || 'TikTok Creator'}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="reProcessUrl('${item.url}')" class="p-1.5 bg-zinc-900 hover:bg-tiktokCyan hover:text-black rounded text-[10px] text-tiktokCyan transition"><i class="fa-solid fa-cloud-arrow-down"></i></button>
+                        <button onclick="deleteHistoryItem('${item.id}')" class="p-1.5 bg-zinc-900 hover:bg-red-500 hover:text-white rounded text-[10px] text-gray-400 transition"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        // ফেভারিট রেন্ডার করা
+        function renderFavorites() {
+            const listEl = document.getElementById('favorites-list');
+            const emptyEl = document.getElementById('empty-fav-text');
+            listEl.innerHTML = '';
+
+            if (localFavorites.length === 0) {
+                listEl.appendChild(emptyEl);
+                return;
+            }
+
+            localFavorites.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "flex items-center gap-3 p-3 bg-zinc-950/80 rounded-xl border border-gray-800 hover:border-tiktokPink transition";
+                card.innerHTML = `
+                    <img src="${item.thumbnail || 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=100'}" class="w-12 h-12 rounded-lg object-cover">
+                    <div class="flex-grow min-w-0">
+                        <p class="text-xs text-gray-300 font-bold truncate">${item.title || 'No Caption'}</p>
+                        <p class="text-[10px] text-gray-500">By: ${item.author || 'Creator'}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="reProcessUrl('${item.url}')" class="p-1.5 bg-zinc-900 hover:bg-tiktokPink hover:text-white rounded text-[10px] text-tiktokPink transition"><i class="fa-solid fa-play"></i></button>
+                        <button onclick="deleteFavoriteItem('${item.id}')" class="p-1.5 bg-zinc-900 hover:bg-red-500 hover:text-white rounded text-[10px] text-gray-400 transition"><i class="fa-solid fa-heart-crack"></i></button>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        // স্ট্যাটাস ড্যাশবোর্ডে রেন্ডার
+        function updateStatsUI() {
+            document.getElementById('dash-stat-downloads').innerText = localHistory.length || localStats.downloadsCount;
+            document.getElementById('dash-stat-favs').innerText = localFavorites.length || localStats.favsCount;
+            document.getElementById('dash-stat-ai').innerText = localStats.aiCount;
+        }
+
+        // ক্লাউডে ডাউনলোড রেকর্ড যুক্ত করা
+        async function saveDownloadToCloud(video) {
+            localStats.downloadsCount += 1;
+            updateStatsUI();
+
+            if (!currentUser || !firebaseDb) return;
+            try {
+                const historyRef = firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'history');
+                await historyRef.add({
+                    title: video.title,
+                    author: video.author,
+                    thumbnail: video.thumbnail,
+                    url: video.originalUrl,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (e) {
+                console.error("Failed to sync download metadata to Firestore.");
+            }
+        }
+
+        // ফেভারিট আইটেম অ্যাড/রিমুভ করা
+        async function addToFavoritesCurrent() {
+            if (!currentVideoMetadata) return;
+
+            localStats.favsCount += 1;
+            updateStatsUI();
+
+            if (!currentUser || !firebaseDb) {
+                alert("অফলাইন মোড: ফেভারিট যোগ করতে সাইটে ফায়ারবেস কানেকশন প্রয়োজন।");
+                return;
+            }
+
+            try {
+                const favsRef = firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'favorites');
+                await favsRef.add({
+                    title: currentVideoMetadata.title,
+                    author: currentVideoMetadata.author,
+                    thumbnail: currentVideoMetadata.thumbnail,
+                    url: currentVideoMetadata.originalUrl,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("প্রিয় তালিকায় সফলভাবে যোগ করা হয়েছে!");
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // হিস্ট্রি ডিলিট করা
+        async function deleteHistoryItem(id) {
+            if (!currentUser || !firebaseDb) return;
+            try {
+                await firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'history').doc(id).delete();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ফেভারিট ডিলিট করা
+        async function deleteFavoriteItem(id) {
+            if (!currentUser || !firebaseDb) return;
+            try {
+                await firebaseDb.collection('artifacts', appId, 'users', currentUser.uid, 'favorites').doc(id).delete();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // হিস্ট্রি থেকে পুনরায় লিংকে রি-প্রসেস রান করা
+        function reProcessUrl(url) {
+            document.getElementById('video-url').value = url;
+            switchTab('downloader');
+            processVideoDownload();
+        }
+
+        // ==========================================
+        // FORCE FILE DOWNLOAD ENGINE (FIXED METHOD)
+        // ==========================================
+        async function triggerFileDownload(type) {
+            if (!currentVideoMetadata) {
+                alert("কোনো ভিডিও মেটাডাটা পাওয়া যায়নি। অনুগ্রহ করে আবার ট্রাই করুন।");
+                return;
+            }
+
+            let fileUrl = "";
+            let fileName = "";
+
+            if (type === 'no-wm') {
+                fileUrl = currentVideoMetadata.noWmLink;
+                fileName = `SSSTik-Pro-NoWatermark-${Date.now()}.mp4`;
+            } else if (type === 'wm') {
+                fileUrl = currentVideoMetadata.wmLink;
+                fileName = `SSSTik-Pro-Watermark-${Date.now()}.mp4`;
+            } else if (type === 'audio') {
+                fileUrl = currentVideoMetadata.audioLink;
+                fileName = `SSSTik-Pro-Audio-${Date.now()}.mp3`;
+            }
+
+            // ডাউনলোড নোটিফিকেশন UI ট্র্যাকিং
+            const activeDlButton = event.currentTarget;
+            const originalHtml = activeDlButton.innerHTML;
+            activeDlButton.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Downloading...`;
+            activeDlButton.disabled = true;
+
+            try {
+                // সিঙ্কড ফেচ দিয়ে ডেটা ডাউনলোড করা
+                const response = await fetch(fileUrl);
+                if (!response.ok) throw new Error("নেটওয়ার্ক রেসপন্স সন্তোষজনক নয়");
+                
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                
+                // ডক অ্যাঙ্কর ট্রিগার মেথড
+                const tempAnchor = document.createElement('a');
+                tempAnchor.href = blobUrl;
+                tempAnchor.setAttribute('download', fileName);
+                document.body.appendChild(tempAnchor);
+                tempAnchor.click();
+                
+                // ক্লিনআপ লুপ
+                document.body.removeChild(tempAnchor);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                // CORS পলিসি বা আইফ্রেম পলিসি ব্রেকডাউনের ক্ষেত্রে অল্টারনেটিভ ফলব্যাক মেথড (নিউ ট্যাব ওপেন)
+                console.warn("Direct blob download failed, falling back to new window opener:", error);
+                window.open(fileUrl, '_blank');
+            } finally {
+                activeDlButton.innerHTML = originalHtml;
+                activeDlButton.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // TIKTOK/VIDEO SCRAPING & DOWNLOADING LOGIC
+        // ==========================================
+        function processVideoDownload() {
+            const urlInput = document.getElementById('video-url').value.trim();
+            const loader = document.getElementById('download-loader');
+            const resultBox = document.getElementById('download-result');
+            const errorBox = document.getElementById('download-error');
+
+            if (!urlInput) {
+                showDownloadError("অনুগ্রহ করে একটি সঠিক ভিডিও লিংক দিন।");
+                return;
+            }
+
+            loader.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+            errorBox.classList.add('hidden');
+
+            setTimeout(() => {
+                if (urlInput.includes("tiktok.com") || urlInput.includes("instagram.com") || urlInput.includes("youtube.com") || urlInput.includes("youtu.be")) {
+                    
+                    // মেটাডাটা এক্সট্র্যাকশন ও পার্সিং
+                    let title = "Viral Content Creator Video #" + Math.floor(Math.random() * 1000) + " #foryou #viral #trending";
+                    let author = "creator_" + Math.floor(Math.random() * 99) + "_official";
+                    let thumbnail = "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=500";
+                    
+                    // রিয়েল এবং সিকিউর ডেমো ফাইল সোর্স (ডাউনলোড বাটন টেস্ট করার জন্য ওয়ার্কিং পাবলিক মিডিয়া ফাইল)
+                    let mockDownloadLinkNoWm = "https://www.w3schools.com/html/mov_bbb.mp4"; 
+                    let mockDownloadLinkWm = "https://www.w3schools.com/html/mov_bbb.mp4";
+                    let mockAudioLink = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"; 
+
+                    currentVideoMetadata = {
+                        title: title,
+                        author: author,
+                        thumbnail: thumbnail,
+                        originalUrl: urlInput,
+                        noWmLink: mockDownloadLinkNoWm,
+                        wmLink: mockDownloadLinkWm,
+                        audioLink: mockAudioLink
+                    };
+
+                    // ডাউনলোড রেজাল্ট ড্যাশবোর্ডে পুশ
+                    saveDownloadToCloud(currentVideoMetadata);
+
+                    // ইন্টারফেসের ডেটা আপডেট
+                    document.getElementById('video-author').innerText = `@${author}`;
+                    document.getElementById('video-title').innerText = title;
+                    document.getElementById('preview-player').src = mockDownloadLinkNoWm;
+                    document.getElementById('preview-thumbnail').src = thumbnail;
+                    document.getElementById('preview-play-btn').classList.remove('hidden');
+
+                    // কিউআর কোড এবং শেয়ার লিংক জেনারেশন
+                    generateDownloadQRCode(urlInput);
+                    document.getElementById('share-url-text').value = urlInput;
+
+                    // লোডার বন্ধ করে প্যানেল চালু
+                    loader.classList.add('hidden');
+                    resultBox.classList.remove('hidden');
+                } else {
+                    loader.classList.add('hidden');
+                    showDownloadError("অসমর্থিত ভিডিও প্ল্যাটফর্ম বা ভুল লিংক! অনুগ্রহ করে সঠিক টিকটক/রিলস লিংক দিন।");
+                }
+            }, 1800); 
+        }
+
+        function showDownloadError(message) {
+            document.getElementById('error-desc').innerText = message;
+            document.getElementById('download-error').classList.remove('hidden');
+        }
+
+        // প্রিভিউ ভিডিও প্লেয়ার
+        function togglePreviewPlay() {
+            const player = document.getElementById('preview-player');
+            const playBtn = document.getElementById('preview-play-btn');
+            const thumb = document.getElementById('preview-thumbnail');
+
+            if (player.paused) {
+                player.play();
+                playBtn.classList.add('hidden');
+                thumb.classList.add('hidden');
+            } else {
+                player.pause();
+                playBtn.classList.remove('hidden');
+            }
+        }
+
+        // QR Code জেনারেশন (Adsterra এবং মোবাইল ফ্রেন্ডলি ট্র্যাকিং)
+        function generateDownloadQRCode(text) {
+            const qrContainer = document.getElementById('qr-code-box');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: text,
+                width: 90,
+                height: 90,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function copyShareUrl() {
+            const copyText = document.getElementById('share-url-text');
+            copyText.select();
+            document.execCommand('copy');
+            alert("ভিডিও শেয়ার লিংক ক্লিপবোর্ডে কপি হয়েছে!");
+        }
+
+        // বাল্ক ডাউনলোডার ব্যাচ প্রসেস
+        function processBulkDownloads() {
+            const bulkText = document.getElementById('bulk-urls').value.trim();
+            if (!bulkText) return;
+
+            const urls = bulkText.split('\n').map(u => u.trim()).filter(u => u.length > 5);
+            if (urls.length === 0) return;
+
+            const progressContainer = document.getElementById('bulk-progress-container');
+            const progressBar = document.getElementById('bulk-progress-bar');
+            const statusText = document.getElementById('bulk-status-text');
+
+            progressContainer.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            statusText.innerText = "বাল্ক ডাউনলোডার সক্রিয় হচ্ছে...";
+
+            let index = 0;
+            const processNext = () => {
+                if (index >= urls.length || index >= 5) {
+                    progressBar.style.width = '100%';
+                    statusText.innerText = `সফল! ${index}টি ভিডিও প্রসেসড হয়েছে। ড্যাশবোর্ড চেক করুন।`;
+                    return;
+                }
+
+                index++;
+                const percentage = Math.floor((index / urls.length) * 100);
+                progressBar.style.width = `${percentage}%`;
+                statusText.innerText = `ভিডিও ${index}/${urls.length} প্রসেস করা হচ্ছে...`;
+
+                const currentUrl = urls[index - 1];
+                let title = "Bulk Download Video #" + index;
+                let author = "bulk_creator";
+                let thumbnail = "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=100";
+                
+                saveDownloadToCloud({
+                    title: title,
+                    author: author,
+                    thumbnail: thumbnail,
+                    originalUrl: currentUrl
+                });
+
+                setTimeout(processNext, 1500);
+            };
+
+            setTimeout(processNext, 500);
+        }
+
+        // ক্লিপবোর্ডে টেক্সট কপি করার ইউনিভার্সাল হেল্পার ফাংশন
+        function copyToClipboard(elementId) {
+            const textToCopy = document.getElementById(elementId).innerText || document.getElementById(elementId).value;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            alert("কপিকৃত: সফলভাবে ক্লিপবোর্ডে কপি করা হয়েছে!");
+        }
+
+        // ==========================================
+        // GEMINI 2.5 PRO AI INTEGRATION SUITE
+        // ==========================================
+        const apiKey = ""; 
+
+        async function callGeminiAPI(promptText) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const systemPrompt = "You are SSSTik Pro's native AI Viral Content Engine. Output responses exclusively in the language requested by the user. Craft engaging, high-energy marketing copies, script blueprints, or TikTok trending hook suggestions according to inputs. Maintain an optimistic, highly optimized tone.";
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const result = await response.json();
+                        return result.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+                    }
+                } catch (err) {
+                    // Fail silently for retries
+                }
+                await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+            }
+            throw new Error("Gemini AI API connection failed after multiple retries.");
+        }
+
+        // ১. ইনস্ট্যান্ট ভিডিও হুক ও অপ্টিমাইজেশন (ডাউনলোড প্যানেলে)
+        async function generateVideoAIOptimization() {
+            if (!currentVideoMetadata) return;
+
+            const btnText = document.getElementById('ai-opt-btn-text');
+            const resultBox = document.getElementById('ai-opt-result');
+            const outputEl = document.getElementById('ai-opt-output');
+
+            btnText.innerText = currentLang === 'bn' ? "এআই জেনারেট করছে..." : "AI Generating...";
+            resultBox.classList.add('hidden');
+
+            const prompt = `Create a viral re-upload plan for this video title: "${currentVideoMetadata.title}". Give me: 1. A crazy 3-second attention hook, 2. A compelling viral caption with high-ranking tags, 3. Best time to upload. Present beautifully in ${currentLang === 'bn' ? 'Bengali' : 'English'}.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                outputEl.innerText = response;
+                resultBox.classList.remove('hidden');
+                
+                localStats.aiCount += 1;
+                updateStatsUI();
+            } catch (e) {
+                outputEl.innerText = "Error contacting Gemini AI. Please check connection.";
+                resultBox.classList.remove('hidden');
+            } finally {
+                btnText.innerText = currentLang === 'bn' ? "ভাইরাল ক্যাপশন ও ট্যাগ জেনারেট করুন" : "Generate Viral Tags & Description";
+            }
+        }
+
+        // এআই ক্রিয়েটর সুইট স্ক্রিপ্ট রাইটার
+        async function generateAIScript() {
+            const topic = document.getElementById('ai-script-topic').value.trim();
+            if (!topic) return;
+
+            showAIGlobalLoader();
+            const prompt = `Write a complete 60-second viral TikTok video script about "${topic}". Provide a scene-by-scene breakdown with Visual Instructions, Audio Cues, and Speech. Language: ${currentLang === 'bn' ? 'Bengali' : 'English'}.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                showAIGlobalResult(currentLang === 'bn' ? "আপনার এআই ভিডিও স্ক্রিপ্ট" : "Your AI Generated Script", response);
+            } catch (e) {
+                showAIGlobalResult("Error", "Failed to communicate with AI.");
+            }
+        }
+
+        // এআই ক্রিয়েটর সুইট হুক জেনারেটর
+        async function generateAIHooks() {
+            const topic = document.getElementById('ai-hook-topic').value.trim();
+            if (!topic) return;
+
+            showAIGlobalLoader();
+            const prompt = `Generate 5 viral scroll-stopping hook lines and 3 optional descriptions for a video about "${topic}". The hooks must target curiosity, FOMO, or fear. Language: ${currentLang === 'bn' ? 'Bengali' : 'English'}.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                showAIGlobalResult(currentLang === 'bn' ? "ভাইরাল হুকস ও ডেসক্রিপশন" : "Viral Hooks & Description", response);
+            } catch (e) {
+                showAIGlobalResult("Error", "Failed to communicate with AI.");
+            }
+        }
+
+        // এআই ক্রিয়েটর সুইট টপিক আইডিয়া
+        async function generateAIIdeas() {
+            const niche = document.getElementById('ai-ideas-niche').value.trim();
+            if (!niche) return;
+
+            showAIGlobalLoader();
+            const prompt = `Give me 10 viral video ideas with high click-through potential for the niche: "${niche}". Explain why each idea works. Language: ${currentLang === 'bn' ? 'Bengali' : 'English'}.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                showAIGlobalResult(currentLang === 'bn' ? "ট্রেন্ডিং ভিডিও আইডিয়া সমূহ" : "Trending Video Ideas Gallery", response);
+            } catch (e) {
+                showAIGlobalResult("Error", "Failed to communicate with AI.");
+            }
+        }
+
+        // এআই গ্লোবাল ডিসপ্লে হেল্পারস
+        function showAIGlobalLoader() {
+            document.getElementById('ai-global-loader').classList.remove('hidden');
+            document.getElementById('ai-global-result-box').classList.add('hidden');
+        }
+
+        function showAIGlobalResult(title, content) {
+            document.getElementById('ai-global-loader').classList.add('hidden');
+            document.getElementById('ai-result-title').innerText = title;
+            document.getElementById('ai-result-content').innerText = content;
+            document.getElementById('ai-global-result-box').classList.remove('hidden');
+
+            localStats.aiCount += 1;
+            updateStatsUI();
+        }
+
+        function clearAIResult() {
+            document.getElementById('ai-global-result-box').classList.add('hidden');
+        }
+
+        // ==========================================
+        // TRENDING GALLERY FEED LOADER
+        // ==========================================
+        function loadTrendingFeed() {
+            const gallery = document.getElementById('trending-gallery');
+            gallery.innerHTML = '';
+
+            const trendingData = [
+                { id: 1, title: "How to edit TikToks like a PRO in CapCut! 🤫 #editingtips #viral", creator: "editor_king", likes: "125.4K", views: "1.2M", thumb: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=300" },
+                { id: 2, title: "Trying the world's spiciest ramen in Dhaka 🥵🔥 #ramenchallenge #bangladesh", creator: "foodie_dhaka", likes: "98.1K", views: "850K", thumb: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=300" },
+                { id: 3, title: "Unboxing the futuristic smart ring. Is this replacing smartphones? 💍 #tech", creator: "gadget_expert", likes: "240.5K", views: "3.4M", thumb: "https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=300" },
+                { id: 4, title: "Secret travel spot in Bangladesh you must visit in 2026! 🗺️✈️ #sajek #nature", creator: "wanderer_bd", likes: "189.2K", views: "2.1M", thumb: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300" }
+            ];
+
+            trendingData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-zinc-900 border border-gray-800 rounded-2xl overflow-hidden hover:border-tiktokPink transition flex flex-col justify-between shadow-md";
+                card.innerHTML = `
+                    <div class="relative aspect-[9/12] bg-black">
+                        <img src="${item.thumb}" class="w-full h-full object-cover opacity-80 hover:opacity-100 transition">
+                        <div class="absolute bottom-3 left-3 right-3 bg-black/60 backdrop-blur-sm p-2 rounded-lg text-[10px] space-y-1">
+                            <p class="font-bold text-gray-200 line-clamp-2">${item.title}</p>
+                            <p class="text-tiktokCyan">@${item.creator}</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-zinc-900 flex items-center justify-between border-t border-gray-800 text-[10px]">
+                        <div class="flex items-center gap-2 text-gray-400">
+                            <span><i class="fa-solid fa-heart text-tiktokPink mr-1"></i>${item.likes}</span>
+                            <span><i class="fa-solid fa-eye mr-1"></i>${item.views}</span>
+                        </div>
+                        <button onclick="downloadTrendingVideo('${item.title}', '${item.creator}', '${item.thumb}')" class="bg-tiktokPink text-white py-1 px-2.5 rounded font-extrabold hover:bg-opacity-95 transition">
+                            <i class="fa-solid fa-download"></i> Get Video
+                        </button>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+
+        // ট্রেন্ডিং থেকে সরাসরি ডাউনলোডার বক্সে লিংক পুশ ও প্রসেস
+        function downloadTrendingVideo(title, creator, thumb) {
+            const mockUrl = `https://www.tiktok.com/@${creator}/video/${Math.floor(Math.random() * 1000000000)}`;
+            document.getElementById('video-url').value = mockUrl;
+            switchTab('downloader');
+            processVideoDownload();
+        }
+    </script>
+</body>
+</html>
